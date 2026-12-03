@@ -58,6 +58,16 @@ describe("passa", () => {
     expect(passa(bando({}), profilo({ obiettivi: ["export", "digitale"] }))).toBe(true);
   });
 
+  it("software e consulenze e ricerca contano solo se il testo parla di digitale", () => {
+    const agricolo = bando({ titolo: "Bando frutticoltura", cose: "Acquisto di attrezzature agricole", cosa: "", finalita: ["Innovazione e ricerca"] });
+    expect(passa(agricolo, profilo({ obiettivi: ["servizi"] }))).toBe(false);
+    expect(passa(agricolo, profilo({ obiettivi: ["digitale"] }))).toBe(false);
+    const ricercaDigitale = bando({ titolo: "Ricerca su intelligenza artificiale", cose: "", finalita: ["Innovazione e ricerca"] });
+    expect(passa(ricercaDigitale, profilo({ obiettivi: ["digitale"] }))).toBe(true);
+    expect(passa(bando({ finalita: ["Digitalizzazione"] }), profilo({ obiettivi: ["digitale"] }))).toBe(true);
+    expect(passa(bando({ titolo: "Voucher software", cose: "" }), profilo({ obiettivi: ["servizi"] }))).toBe(true);
+  });
+
   it("il professionista non vede i bandi solo per imprese", () => {
     expect(passa(bando({}), profilo({ soggetto: "professionista" }))).toBe(false);
     expect(passa(bando({ soggetti: ["Impresa", "Professionista"] }), profilo({ soggetto: "professionista" }))).toBe(true);

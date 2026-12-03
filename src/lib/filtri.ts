@@ -2,17 +2,28 @@ import type { Bando, Profilo, TipoSoggetto } from "./tipi";
 
 export const FONDO_PERDUTO = "Contributo/Fondo perduto";
 
+/** Parole che dicono che un bando riguarda davvero il digitale, cercate in titolo e descrizione. */
+const PAROLE_DIGITALE =
+  /digital|software|intelligenza artificiale|\bai\b|informatic|\bict\b|cloud|e-?commerce|cyber|sicurezza informatica|industria 4\.0|piattaform|transizione 4\.0|tecnologie dell'informazione/;
+
+/** Il bando parla di digitale nel testo, oltre che nelle etichette del catalogo. */
+export function parlaDiDigitale(b: Bando): boolean {
+  return PAROLE_DIGITALE.test(normalizzaTesto(`${b.titolo} ${b.cose} ${b.cosa}`));
+}
+
 /** Cosa vuoi finanziare: ogni voce è una regola sui campi del catalogo. */
 export const OBIETTIVI: { chiave: string; etichetta: string; tocca: (b: Bando) => boolean }[] = [
   {
     chiave: "digitale",
     etichetta: "Digitale e AI",
-    tocca: (b) => b.finalita.includes("Digitalizzazione") || b.finalita.includes("Innovazione e ricerca"),
+    // "Innovazione e ricerca" da sola è troppo larga (ricerca industriale, brevetti): serve anche il testo.
+    tocca: (b) => b.finalita.includes("Digitalizzazione") || (b.finalita.includes("Innovazione e ricerca") && parlaDiDigitale(b)),
   },
   {
     chiave: "servizi",
     etichetta: "Software e consulenze",
-    tocca: (b) => b.costi.includes("Servizi, brevetti e licenze"),
+    // "Servizi, brevetti e licenze" è nella quasi totalità dei bandi: conta solo se il testo parla di digitale.
+    tocca: (b) => b.costi.includes("Servizi, brevetti e licenze") && parlaDiDigitale(b),
   },
   {
     chiave: "formazione",

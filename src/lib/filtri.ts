@@ -14,6 +14,13 @@ export function parlaDiDigitale(b: Bando): boolean {
   return PAROLE_DIGITALE.test(normalizzaTesto(`${b.titolo} ${b.cose.slice(0, 250)}`));
 }
 
+const PAROLE_ASSUNZIONI = /assunzion|occupazion|apprendist|tirocin|disoccupat|inserimento lavorativo|inserimento nel mondo del lavoro/;
+
+/** Il bando incentiva le assunzioni o l'occupazione: lo si capisce dal titolo o dall'inizio della descrizione. */
+export function parlaDiAssunzioni(b: Bando): boolean {
+  return PAROLE_ASSUNZIONI.test(normalizzaTesto(`${b.titolo} ${b.cose.slice(0, 250)}`));
+}
+
 /** Cosa vuoi finanziare: ogni voce è una regola sui campi del catalogo. */
 export const OBIETTIVI: { chiave: string; etichetta: string; tocca: (b: Bando) => boolean }[] = [
   {
@@ -34,7 +41,10 @@ export const OBIETTIVI: { chiave: string; etichetta: string; tocca: (b: Bando) =
   {
     chiave: "formazione",
     etichetta: "Formazione",
-    tocca: (b) => b.costi.includes("Formazione Professionale") || b.finalita.some((f) => f.startsWith("Formazione")),
+    // "Formazione (lavoro, occupazione, ...)" indica incentivi all'assunzione, non corsi: la si lascia fuori.
+    tocca: (b) =>
+      b.costi.includes("Formazione Professionale") ||
+      b.finalita.some((f) => f.startsWith("Formazione") && !f.includes("occupazione")),
   },
   {
     chiave: "macchinari",
@@ -120,6 +130,8 @@ export function passa(b: Bando, p: Profilo, salta: (keyof Profilo)[] = []): bool
   }
   if (usa("settore") && p.settore && b.settori.length > 0 && !b.settori.includes(p.settore)) return false;
   if (usa("obiettivi") && p.obiettivi.length > 0) {
+    // Gli incentivi alle assunzioni escono, a meno che non si sia scelto proprio "Assunzioni".
+    if (!p.obiettivi.includes("personale") && parlaDiAssunzioni(b)) return false;
     const regole = OBIETTIVI.filter((o) => p.obiettivi.includes(o.chiave));
     if (!regole.some((o) => o.tocca(b))) return false;
   }

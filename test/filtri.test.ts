@@ -75,6 +75,19 @@ describe("passa", () => {
     expect(passa(bando({ titolo: "Voucher software", cose: "" }), profilo({ obiettivi: ["servizi"] }))).toBe(true);
   });
 
+  it("gli incentivi alle assunzioni escono, salvo si scelga Assunzioni", () => {
+    const assunzioni = bando({
+      titolo: "Incentivi all'assunzione di disoccupati",
+      finalita: ["Formazione (lavoro, occupazione, riqualificazione professionale dei lavoratori)"],
+      costi: ["Costo del personale"],
+    });
+    expect(passa(assunzioni, profilo({ obiettivi: ["formazione"] }))).toBe(false);
+    expect(passa(assunzioni, profilo({ obiettivi: ["personale"] }))).toBe(true);
+    expect(passa(assunzioni, profilo({}))).toBe(true);
+    const corsi = bando({ titolo: "Voucher formazione", finalita: ["Formazione"], costi: ["Formazione Professionale"] });
+    expect(passa(corsi, profilo({ obiettivi: ["formazione"] }))).toBe(true);
+  });
+
   it("il professionista non vede i bandi solo per imprese", () => {
     expect(passa(bando({}), profilo({ soggetto: "professionista" }))).toBe(false);
     expect(passa(bando({ soggetti: ["Impresa", "Professionista"] }), profilo({ soggetto: "professionista" }))).toBe(true);

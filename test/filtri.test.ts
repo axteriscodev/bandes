@@ -65,6 +65,13 @@ describe("passa", () => {
     const ricercaDigitale = bando({ titolo: "Ricerca su intelligenza artificiale", cose: "", finalita: ["Innovazione e ricerca"] });
     expect(passa(ricercaDigitale, profilo({ obiettivi: ["digitale"] }))).toBe(true);
     expect(passa(bando({ finalita: ["Digitalizzazione"] }), profilo({ obiettivi: ["digitale"] }))).toBe(true);
+    const generico = bando({
+      titolo: "Agevolazione credito bancario a favore delle imprese",
+      cose: `L'intervento è destinato ad imprese che stipulano un finanziamento con garanzia del confidi. ${"Investimenti materiali. ".repeat(12)} Spese ammesse anche digitali.`,
+      finalita: ["Digitalizzazione", "Start up", "Transizione ecologica", "Sostegno liquidità", "Innovazione e ricerca"],
+    });
+    expect(passa(generico, profilo({ obiettivi: ["digitale"] }))).toBe(false);
+    expect(passa(generico, profilo({ obiettivi: ["servizi"] }))).toBe(false);
     expect(passa(bando({ titolo: "Voucher software", cose: "" }), profilo({ obiettivi: ["servizi"] }))).toBe(true);
   });
 

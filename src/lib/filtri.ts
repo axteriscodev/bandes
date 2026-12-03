@@ -6,9 +6,12 @@ export const FONDO_PERDUTO = "Contributo/Fondo perduto";
 const PAROLE_DIGITALE =
   /digital|software|intelligenza artificiale|\bai\b|informatic|\bict\b|cloud|e-?commerce|cyber|sicurezza informatica|industria 4\.0|piattaform|transizione 4\.0|tecnologie dell'informazione/;
 
-/** Il bando parla di digitale nel testo, oltre che nelle etichette del catalogo. */
+/**
+ * Il digitale è il tema del bando: se ne parla nel titolo o all'inizio della descrizione.
+ * Citarlo più avanti (tra le spese ammesse, per esempio) non basta: molti bandi generici lo fanno.
+ */
 export function parlaDiDigitale(b: Bando): boolean {
-  return PAROLE_DIGITALE.test(normalizzaTesto(`${b.titolo} ${b.cose} ${b.cosa}`));
+  return PAROLE_DIGITALE.test(normalizzaTesto(`${b.titolo} ${b.cose.slice(0, 250)}`));
 }
 
 /** Cosa vuoi finanziare: ogni voce è una regola sui campi del catalogo. */
@@ -17,7 +20,10 @@ export const OBIETTIVI: { chiave: string; etichetta: string; tocca: (b: Bando) =
     chiave: "digitale",
     etichetta: "Digitale e AI",
     // "Innovazione e ricerca" da sola è troppo larga (ricerca industriale, brevetti): serve anche il testo.
-    tocca: (b) => b.finalita.includes("Digitalizzazione") || (b.finalita.includes("Innovazione e ricerca") && parlaDiDigitale(b)),
+    // Il catalogo mette "Digitalizzazione" anche su bandi generici con 7 o 8 finalità: lì conta il testo.
+    tocca: (b) =>
+      (b.finalita.includes("Digitalizzazione") && (b.finalita.length <= 3 || parlaDiDigitale(b))) ||
+      (b.finalita.includes("Innovazione e ricerca") && parlaDiDigitale(b)),
   },
   {
     chiave: "servizi",

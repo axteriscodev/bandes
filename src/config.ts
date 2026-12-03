@@ -10,9 +10,9 @@ export const CONFIG = {
    * Mettilo a null per toglierlo.
    */
   invito: {
-    testo: "Questo bando può pagare un progetto di AI o la formazione del tuo team. Martes AI può esserne il fornitore",
+    testo: "Questo bando può pagare un progetto di AI o la formazione del tuo team. Axterisco può esserne il fornitore",
     azione: "Parliamone",
-    url: "https://martes-ai.com",
+    url: "https://www.axterisco.it",
   } as { testo: string; azione: string; url: string } | null,
   /**
    * Il fornitore già impostato nella valutazione con l'AI, che l'utente può cambiare.

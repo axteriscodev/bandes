@@ -43,7 +43,7 @@ describe("passa", () => {
 
   it("la regione esclude i bandi di altre regioni ma tiene i nazionali", () => {
     expect(passa(bando({}), profilo({ regione: "Lombardia" }))).toBe(false);
-    expect(passa(bando({ nazionale: true, regioni: [] }), profilo({ regione: "Lombardia" }))).toBe(true);
+    expect(passa(bando({ ente: "Ministero delle Imprese", nazionale: true, regioni: [] }), profilo({ regione: "Lombardia" }))).toBe(true);
     expect(passa(bando({}), profilo({ regione: "Veneto" }))).toBe(true);
   });
 
@@ -86,6 +86,33 @@ describe("passa", () => {
     expect(passa(assunzioni, profilo({}))).toBe(true);
     const corsi = bando({ titolo: "Voucher formazione", finalita: ["Formazione"], costi: ["Formazione Professionale"] });
     expect(passa(corsi, profilo({ obiettivi: ["formazione"] }))).toBe(true);
+    const fiere = bando({ titolo: "Finanziamento agevolato per la partecipazione a fiere", cose: "", finalita: ["Internazionalizzazione"], costi: ["Formazione Professionale"] });
+    expect(passa(fiere, profilo({ obiettivi: ["formazione"] }))).toBe(false);
+  });
+
+  it('la preposizione "ai" non vale come AI', () => {
+    const lavoro = bando({ titolo: "Incentivi ai datori di lavoro", cose: "Contributi ai privati", finalita: ["Digitalizzazione"] });
+    expect(passa(lavoro, profilo({ obiettivi: ["digitale"] }))).toBe(false);
+    const ia = bando({ titolo: "Bando AI per le PMI", cose: "", finalita: ["Innovazione e ricerca"] });
+    expect(passa(ia, profilo({ obiettivi: ["digitale"] }))).toBe(true);
+  });
+
+  it("l'etichetta Digitalizzazione da sola non basta", () => {
+    const teatri = bando({ titolo: "Ecoefficienza nelle sale teatrali e nei cinema", cose: "Riduzione dei consumi energetici", finalita: ["Digitalizzazione"] });
+    expect(passa(teatri, profilo({ obiettivi: ["digitale"] }))).toBe(false);
+  });
+
+  it("un bando di un comune segnato come nazionale vale solo per il territorio che nomina", () => {
+    const cividale = bando({
+      ente: "COMUNE DI CIVIDALE DEL FRIULI",
+      titolo: "Comune di Cividale del Friuli - Bando per la digitalizzazione dei processi produttivi",
+      nazionale: true,
+      regioni: ["Emilia-Romagna", "Veneto"],
+    });
+    expect(passa(cividale, profilo({ regione: "Emilia-Romagna" }))).toBe(false);
+    const modena = bando({ ente: "Comune di Formigine", titolo: "Contributi alle imprese della provincia di Modena", nazionale: true });
+    expect(passa(modena, profilo({ regione: "Emilia-Romagna" }))).toBe(true);
+    expect(passa(bando({ ente: "Ministero delle Imprese", nazionale: true }), profilo({ regione: "Emilia-Romagna" }))).toBe(true);
   });
 
   it("il professionista non vede i bandi solo per imprese", () => {

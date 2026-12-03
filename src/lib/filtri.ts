@@ -1,17 +1,21 @@
+import { regioneNelTesto } from "./gare";
 import type { Bando, Profilo, TipoSoggetto } from "./tipi";
 
 export const FONDO_PERDUTO = "Contributo/Fondo perduto";
 
 /** Parole che dicono che un bando riguarda davvero il digitale, cercate in titolo e descrizione. */
+// "AI" va cercata a parte e maiuscola: in italiano "ai" è la preposizione ("ai datori di lavoro").
 const PAROLE_DIGITALE =
-  /digital|software|intelligenza artificiale|\bai\b|informatic|\bict\b|cloud|e-?commerce|cyber|sicurezza informatica|industria 4\.0|piattaform|transizione 4\.0|tecnologie dell'informazione/;
+  /digital|software|intelligenza artificiale|informatic|\bict\b|cloud|e-?commerce|cyber|industria 4\.0|transizione 4\.0|tecnologie dell'informazione/;
+const SIGLA_AI = /\bA\.?I\.?\b/;
 
 /**
  * Il digitale è il tema del bando: se ne parla nel titolo o all'inizio della descrizione.
  * Citarlo più avanti (tra le spese ammesse, per esempio) non basta: molti bandi generici lo fanno.
  */
 export function parlaDiDigitale(b: Bando): boolean {
-  return PAROLE_DIGITALE.test(normalizzaTesto(`${b.titolo} ${b.cose.slice(0, 250)}`));
+  const testo = `${b.titolo} ${b.cose.slice(0, 250)}`;
+  return PAROLE_DIGITALE.test(normalizzaTesto(testo)) || SIGLA_AI.test(testo);
 }
 
 const PAROLE_ASSUNZIONI = /assunzion|occupazion|apprendist|tirocin|disoccupat|inserimento lavorativo|inserimento nel mondo del lavoro/;
@@ -27,10 +31,9 @@ export const OBIETTIVI: { chiave: string; etichetta: string; tocca: (b: Bando) =
     chiave: "digitale",
     etichetta: "Digitale e AI",
     // "Innovazione e ricerca" da sola è troppo larga (ricerca industriale, brevetti): serve anche il testo.
-    // Il catalogo mette "Digitalizzazione" anche su bandi generici con 7 o 8 finalità: lì conta il testo.
+    // Le etichette del catalogo sono larghe (anche teatri, impianti, crediti): il digitale deve essere nel testo.
     tocca: (b) =>
-      (b.finalita.includes("Digitalizzazione") && (b.finalita.length <= 3 || parlaDiDigitale(b))) ||
-      (b.finalita.includes("Innovazione e ricerca") && parlaDiDigitale(b)),
+      parlaDiDigitale(b) && (b.finalita.includes("Digitalizzazione") || b.finalita.includes("Innovazione e ricerca")),
   },
   {
     chiave: "servizi",
@@ -41,10 +44,12 @@ export const OBIETTIVI: { chiave: string; etichetta: string; tocca: (b: Bando) =
   {
     chiave: "formazione",
     etichetta: "Formazione",
+    // Il costo "Formazione Professionale" è su molti bandi generici (fiere, energia): conta se il testo parla di formazione.
     // "Formazione (lavoro, occupazione, ...)" indica incentivi all'assunzione, non corsi: la si lascia fuori.
     tocca: (b) =>
-      b.costi.includes("Formazione Professionale") ||
-      b.finalita.some((f) => f.startsWith("Formazione") && !f.includes("occupazione")),
+      (b.costi.includes("Formazione Professionale") ||
+        b.finalita.some((f) => f.startsWith("Formazione") && !f.includes("occupazione"))) &&
+      /formazion|formativ|\bcorsi?\b|competenze|upskilling|reskilling/.test(normalizzaTesto(`${b.titolo} ${b.cose.slice(0, 250)}`)),
   },
   {
     chiave: "macchinari",
@@ -112,8 +117,18 @@ function normalizzaTesto(s: string) {
   return s.toLocaleLowerCase("it").normalize("NFD").replace(/[̀-ͯ]/g, "");
 }
 
+const ENTE_LOCALE = /^(comune|unione|provincia|citta metropolitana|camera di commercio|cciaa|gal |gruppo di azione locale)/;
+
+/** Un bando di un comune, una provincia o una camera di commercio vale per il suo territorio, qualunque cosa dica il catalogo. */
+export function enteLocale(b: Bando): boolean {
+  return ENTE_LOCALE.test(normalizzaTesto(b.ente)) || ENTE_LOCALE.test(normalizzaTesto(b.titolo));
+}
+
 export function vaInRegione(b: Bando, regione: string | null) {
-  return !regione || b.nazionale || b.regioni.length === 0 || b.regioni.includes(regione);
+  if (!regione) return true;
+  // Il catalogo segna a volte come "tutta Italia" i bandi di un comune: lì conta il territorio nominato nel testo.
+  if (b.nazionale && enteLocale(b)) return regioneNelTesto(`${b.ente} ${b.titolo}`) === regione;
+  return b.nazionale || b.regioni.length === 0 || b.regioni.includes(regione);
 }
 
 /** Tutti i filtri tranne quelli indicati in `salta`: serve a contare le voci della barra laterale. */

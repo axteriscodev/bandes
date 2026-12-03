@@ -91,6 +91,18 @@ export function regioneDelLuogo(luogo: string): string | null {
   return LUOGO_A_REGIONE.get(chiave(luogo)) ?? null;
 }
 
+/** La regione di cui si parla in un testo (nome della regione o di una provincia), se ce n'è una sola. */
+export function regioneNelTesto(testo: string): string | null {
+  const parole = (s: string) =>
+    ` ${s.toLocaleLowerCase("it").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z]+/g, " ").trim()} `;
+  const t = parole(testo);
+  const trovate = new Set<string>();
+  for (const [regione, luoghi] of Object.entries(REGIONI_PER_LUOGO)) {
+    if ([regione, ...luoghi].some((nome) => t.includes(parole(nome)))) trovate.add(regione);
+  }
+  return trovate.size === 1 ? [...trovate][0] : null;
+}
+
 // ---------- Lettura degli avvisi ANAC ----------
 
 type Oggetto = Record<string, unknown>;

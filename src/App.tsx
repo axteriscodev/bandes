@@ -18,6 +18,7 @@ import {
   vaInRegione,
   type Ordine,
 } from "./lib/filtri";
+import { bandiInCsv, scaricaCsv } from "./lib/csv";
 import { data, dataLunga, numero, oggiIso } from "./lib/formato";
 import {
   MAX_BANDI_DA_VALUTARE,
@@ -108,6 +109,13 @@ export function App() {
     [cambia],
   );
 
+  // Senza cliente: si parte dai servizi del fornitore e si cercano i bandi che li finanziano.
+  const cercaPerFornitore = useCallback(() => {
+    setAzienda(null);
+    setProfilo({ ...profiloVuoto, obiettivi: [...CONFIG.serviziFornitore] });
+    setMostrati(PAGINA);
+  }, []);
+
   const bandi = catalogo?.bandi ?? [];
 
   const filtrati = useMemo(() => bandi.filter((b) => passa(b, profilo)), [bandi, profilo]);
@@ -153,6 +161,8 @@ export function App() {
     .sort((a, b) => a.g - b.g);
   const fondoPerduto = filtrati.filter((b) => b.forme.includes(FONDO_PERDUTO)).length;
 
+  const esporta = () => scaricaCsv(bandiInCsv(ordinati, valutazioni, oggi), `bandi-${oggi}.csv`);
+
   const daValutare = ordina(filtrati, profilo, "pertinenza").slice(0, MAX_BANDI_DA_VALUTARE);
 
   async function valuta() {
@@ -193,6 +203,8 @@ export function App() {
         azienda={azienda}
         cambiaAzienda={cambiaAzienda}
         contoFondoPerduto={contoFondoPerduto}
+        cercaPerFornitore={CONFIG.fornitoreSuggerito ? cercaPerFornitore : null}
+        nomeFornitore={CONFIG.fornitoreSuggerito?.impresa.nome ?? ""}
         aperta={filtriAperti}
         chiudi={() => setFiltriAperti(false)}
       />
@@ -307,6 +319,7 @@ export function App() {
               regione={profilo.regione}
               oggi={oggi}
               apri={setAperto}
+              esporta={esporta}
             />
           </div>
         )}

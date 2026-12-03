@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Download } from "lucide-react";
 import { giorniAllaScadenza, type Ordine } from "../lib/filtri";
 import { data, importo, numero, regioneBreve } from "../lib/formato";
 import type { Bando, Valutazione } from "../lib/tipi";
@@ -15,6 +15,7 @@ interface Props {
   regione: string | null;
   oggi: string;
   apri: (id: string) => void;
+  esporta: () => void;
 }
 
 const ORDINI: { valore: Ordine; testo: string }[] = [
@@ -51,6 +52,11 @@ export function Lista(props: Props) {
         <h2 id="titolo-lista">
           Bandi <span className="muto mono">{numero(props.totale)}</span>
         </h2>
+        <div className="lista-azioni">
+        <button className="bottone secondario" onClick={props.esporta} disabled={props.totale === 0}>
+          <Download size={16} strokeWidth={1.5} aria-hidden />
+          Esporta CSV
+        </button>
         <div className="segmenti piccoli" role="group" aria-label="Ordina per">
           {ORDINI.map((o) => (
             <button
@@ -62,6 +68,7 @@ export function Lista(props: Props) {
               {o.testo}
             </button>
           ))}
+        </div>
         </div>
       </header>
 

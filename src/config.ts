@@ -15,6 +15,11 @@ export const CONFIG = {
     url: "https://www.axterisco.it",
   } as { testo: string; azione: string; url: string } | null,
   /**
+   * Voci di "Cosa vuoi finanziare" (chiavi di OBIETTIVI in src/lib/filtri.ts) che il fornitore
+   * suggerito sa eseguire. Il pulsante "Cerca bandi per il fornitore" le seleziona senza cliente.
+   */
+  serviziFornitore: ["digitale", "servizi", "formazione"],
+  /**
    * Il fornitore già impostato nella valutazione con l'AI, che l'utente può cambiare.
    * Mettilo a null per partire senza fornitore.
    */

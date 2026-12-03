@@ -17,6 +17,9 @@ interface Props {
   contoFondoPerduto: number;
   azienda: Impresa | null;
   cambiaAzienda: (i: Impresa | null) => void;
+  /** Null se non c'è un fornitore suggerito in config */
+  cercaPerFornitore: (() => void) | null;
+  nomeFornitore: string;
   aperta: boolean;
   chiudi: () => void;
 }
@@ -112,6 +115,16 @@ export function Barra(props: Props) {
             <kbd>K</kbd>
           </span>
         </label>
+
+        {props.cercaPerFornitore && (
+          <section className="gruppo">
+            <h2 className="gruppo-titolo">Senza cliente</h2>
+            <button className="bottone secondario largo" onClick={props.cercaPerFornitore}>
+              Cerca bandi per {props.nomeFornitore}
+            </button>
+            <p className="campo-nota">Parte dai servizi che offri e mostra i bandi che possono finanziarli</p>
+          </section>
+        )}
 
         <section className="gruppo">
           <h2 className="gruppo-titolo">La tua impresa</h2>

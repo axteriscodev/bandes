@@ -1311,3 +1311,20 @@ a.sito:hover {
     transition-duration: 1ms !important;
   }
 }
+
+/* Senza cliente e esportazione */
+.bottone.largo {
+  width: 100%;
+  justify-content: center;
+}
+.lista-azioni {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+@media (max-width: 760px) {
+  .lista-azioni {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

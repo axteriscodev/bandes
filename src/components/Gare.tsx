@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { ArrowUpRight, Download, LoaderCircle } from "lucide-react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { ArrowUpRight, Download, LoaderCircle, Search } from "lucide-react";
 import { CONFIG } from "../config";
 import { gareInCsv, scaricaCsv } from "../lib/csv";
 import { compilaParole, ordinaGare, passaGara, type FiltroGare, type Gara, type RispostaGare } from "../lib/gare";
@@ -32,19 +32,41 @@ function dove(g: Gara) {
   return g.luoghi[0] ?? "Non indicato";
 }
 
+/** Quello che si sceglie nei campi: la lista cambia solo quando si preme Cerca. */
+interface Scelte {
+  giorni: number;
+  natura: string | null;
+  regione: string | null;
+  servizi: string[];
+  cerca: string;
+  valoreMin: number;
+  soloAperte: boolean;
+}
+
 export function Gare({ oggi, regioni }: Props) {
   const ricerche = CONFIG.gare.ricerche;
-  const [giorni, setGiorni] = useState(14);
+  const iniziali: Scelte = {
+    giorni: 14,
+    natura: CONFIG.gare.natura,
+    regione: CONFIG.gare.regione,
+    servizi: ricerche.map((r) => r.etichetta),
+    cerca: "",
+    valoreMin: 0,
+    soloAperte: true,
+  };
+  const [bozza, setBozza] = useState<Scelte>(iniziali);
+  const [applicate, setApplicate] = useState<Scelte>(iniziali);
   const [risposta, setRisposta] = useState<RispostaGare | null>(null);
   const [errore, setErrore] = useState<string | null>(null);
-  const [natura, setNatura] = useState<string | null>(CONFIG.gare.natura);
-  const [regione, setRegione] = useState<string | null>(CONFIG.gare.regione);
-  const [scelte, setScelte] = useState<string[]>(ricerche.map((r) => r.etichetta));
-  const [cerca, setCerca] = useState("");
-  const [valoreMin, setValoreMin] = useState(0);
-  const [soloAperte, setSoloAperte] = useState(true);
   const [mostrate, setMostrate] = useState(PAGINA);
-
+  const giorni = applicate.giorni;
+  const daApplicare = JSON.stringify(bozza) !== JSON.stringify(applicate);
+  const cambia = (parte: Partial<Scelte>) => setBozza((b) => ({ ...b, ...parte }));
+  const avviaRicerca = (e?: FormEvent) => {
+    e?.preventDefault();
+    setApplicate(bozza);
+    setMostrate(PAGINA);
+  };
   useEffect(() => {
     let attivo = true;
     setRisposta(null);
@@ -71,14 +93,14 @@ export function Gare({ oggi, regioni }: Props) {
 
   const filtro: FiltroGare = useMemo(
     () => ({
-      natura,
-      regione,
-      parole: ricerche.filter((r) => scelte.includes(r.etichetta)).map((r) => r.espressione),
-      cerca,
-      valoreMin: valoreMin || null,
-      soloAperte,
+      natura: applicate.natura,
+      regione: applicate.regione,
+      parole: ricerche.filter((r) => applicate.servizi.includes(r.etichetta)).map((r) => r.espressione),
+      cerca: applicate.cerca,
+      valoreMin: applicate.valoreMin || null,
+      soloAperte: applicate.soloAperte,
     }),
-    [natura, regione, scelte, cerca, valoreMin, soloAperte, ricerche],
+    [applicate, ricerche],
   );
 
   const ordinate = useMemo(() => {
@@ -87,14 +109,12 @@ export function Gare({ oggi, regioni }: Props) {
     return ordinaGare(risposta.gare.filter((g) => passaGara(g, filtro, oggi, parole)));
   }, [risposta, filtro, oggi]);
 
-  const scambia = (etichetta: string) => {
-    setScelte((s) => (s.includes(etichetta) ? s.filter((x) => x !== etichetta) : [...s, etichetta]));
-    setMostrate(PAGINA);
-  };
-  const cambia = <T,>(imposta: (v: T) => void) => (v: T) => {
-    imposta(v);
-    setMostrate(PAGINA);
-  };
+  const scambia = (etichetta: string) =>
+    cambia({
+      servizi: bozza.servizi.includes(etichetta)
+        ? bozza.servizi.filter((x) => x !== etichetta)
+        : [...bozza.servizi, etichetta],
+    });
 
   return (
     <div className="pagina">
@@ -106,15 +126,16 @@ export function Gare({ oggi, regioni }: Props) {
         offri: la lista si stringe sulle gare che li riguardano. Controlla sempre i requisiti sul bando ufficiale.
       </p>
 
-      <section className="scheda gare-filtri" aria-label="Filtri delle gare">
+      <form className="scheda gare-filtri" aria-label="Filtri delle gare" onSubmit={avviaRicerca}>
         <div className="campo">
           <span className="campo-etichetta">Cosa offri</span>
           <div className="chips">
             {ricerche.map((r) => (
               <button
                 key={r.etichetta}
-                className={scelte.includes(r.etichetta) ? "chip attivo" : "chip"}
-                aria-pressed={scelte.includes(r.etichetta)}
+                type="button"
+                className={bozza.servizi.includes(r.etichetta) ? "chip attivo" : "chip"}
+                aria-pressed={bozza.servizi.includes(r.etichetta)}
                 onClick={() => scambia(r.etichetta)}
               >
                 {r.etichetta}
@@ -129,14 +150,14 @@ export function Gare({ oggi, regioni }: Props) {
             <input
               className="testo"
               type="search"
-              value={cerca}
+              value={bozza.cerca}
               placeholder="Es. comune, CIG, parola"
-              onChange={(e) => cambia(setCerca)(e.target.value)}
+              onChange={(e) => cambia({ cerca: e.target.value })}
             />
           </label>
           <label className="campo">
             <span className="campo-etichetta">Regione</span>
-            <select value={regione ?? ""} onChange={(e) => cambia(setRegione)(e.target.value || null)}>
+            <select value={bozza.regione ?? ""} onChange={(e) => cambia({ regione: e.target.value || null })}>
               <option value="">Tutta Italia</option>
               {regioni.map((r) => (
                 <option key={r} value={r}>
@@ -147,7 +168,7 @@ export function Gare({ oggi, regioni }: Props) {
           </label>
           <label className="campo">
             <span className="campo-etichetta">Natura</span>
-            <select value={natura ?? ""} onChange={(e) => cambia(setNatura)(e.target.value || null)}>
+            <select value={bozza.natura ?? ""} onChange={(e) => cambia({ natura: e.target.value || null })}>
               <option value="">Tutte</option>
               {NATURE.map((n) => (
                 <option key={n} value={n}>
@@ -158,7 +179,7 @@ export function Gare({ oggi, regioni }: Props) {
           </label>
           <label className="campo">
             <span className="campo-etichetta">Importo</span>
-            <select value={valoreMin} onChange={(e) => cambia(setValoreMin)(Number(e.target.value))}>
+            <select value={bozza.valoreMin} onChange={(e) => cambia({ valoreMin: Number(e.target.value) })}>
               {VALORI_MINIMI.map((v) => (
                 <option key={v.valore} value={v.valore}>
                   {v.testo}
@@ -173,28 +194,35 @@ export function Gare({ oggi, regioni }: Props) {
             {GIORNI.map((g) => (
               <button
                 key={g}
-                className={giorni === g ? "segmento attivo" : "segmento"}
-                aria-pressed={giorni === g}
-                onClick={() => {
-                  setGiorni(g);
-                  setMostrate(PAGINA);
-                }}
+                type="button"
+                className={bozza.giorni === g ? "segmento attivo" : "segmento"}
+                aria-pressed={bozza.giorni === g}
+                onClick={() => cambia({ giorni: g })}
               >
                 Ultimi {g} giorni
               </button>
             ))}
           </div>
           <button
-            className={soloAperte ? "interruttore acceso" : "interruttore"}
+            type="button"
+            className={bozza.soloAperte ? "interruttore acceso" : "interruttore"}
             role="switch"
-            aria-checked={soloAperte}
-            onClick={() => cambia(setSoloAperte)(!soloAperte)}
+            aria-checked={bozza.soloAperte}
+            onClick={() => cambia({ soloAperte: !bozza.soloAperte })}
           >
             <span className="voce-testo">Solo non scadute</span>
             <span className="levetta" aria-hidden />
           </button>
         </div>
-      </section>
+
+        <div className="gare-azione">
+          <span className="muto piccolo">{daApplicare ? "Hai cambiato i filtri: premi Cerca per aggiornare la lista" : ""}</span>
+          <button type="submit" className="bottone primario" disabled={!risposta && !errore}>
+            <Search size={16} strokeWidth={1.5} aria-hidden />
+            Cerca
+          </button>
+        </div>
+      </form>
 
       <section className="scheda lista" aria-labelledby="titolo-gare">
         <header className="lista-testa">

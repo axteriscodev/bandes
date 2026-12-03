@@ -1387,3 +1387,10 @@ a.riga {
     padding: 16px;
   }
 }
+.gare-azione {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 40px;
+}

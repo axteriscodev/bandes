@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { ArrowUpRight, Download, LoaderCircle, Search } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Download, LoaderCircle, Search } from "lucide-react";
 import { CONFIG } from "../config";
 import { gareInCsv, scaricaCsv } from "../lib/csv";
 import { compilaParole, ordinaGare, passaGara, type FiltroGare, type Gara, type RispostaGare } from "../lib/gare";
@@ -157,6 +157,7 @@ export function Gare({ oggi, regioni }: Props) {
           </label>
           <label className="campo">
             <span className="campo-etichetta">Regione</span>
+            <span className="scelta">
             <select value={bozza.regione ?? ""} onChange={(e) => cambia({ regione: e.target.value || null })}>
               <option value="">Tutta Italia</option>
               {regioni.map((r) => (
@@ -165,9 +166,12 @@ export function Gare({ oggi, regioni }: Props) {
                 </option>
               ))}
             </select>
+            <ChevronDown size={16} strokeWidth={1.5} aria-hidden />
+          </span>
           </label>
           <label className="campo">
             <span className="campo-etichetta">Natura</span>
+            <span className="scelta">
             <select value={bozza.natura ?? ""} onChange={(e) => cambia({ natura: e.target.value || null })}>
               <option value="">Tutte</option>
               {NATURE.map((n) => (
@@ -176,9 +180,12 @@ export function Gare({ oggi, regioni }: Props) {
                 </option>
               ))}
             </select>
+            <ChevronDown size={16} strokeWidth={1.5} aria-hidden />
+          </span>
           </label>
           <label className="campo">
             <span className="campo-etichetta">Importo</span>
+            <span className="scelta">
             <select value={bozza.valoreMin} onChange={(e) => cambia({ valoreMin: Number(e.target.value) })}>
               {VALORI_MINIMI.map((v) => (
                 <option key={v.valore} value={v.valore}>
@@ -186,6 +193,8 @@ export function Gare({ oggi, regioni }: Props) {
                 </option>
               ))}
             </select>
+            <ChevronDown size={16} strokeWidth={1.5} aria-hidden />
+          </span>
           </label>
         </div>
 

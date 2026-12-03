@@ -92,7 +92,7 @@ describe("leggiAvviso", () => {
     expect(g.regioni).toEqual(["Emilia-Romagna"]);
     expect(g.cig).toEqual(["BD913AC369", "BD913AC370"]);
     expect(g.scadenza).toBe("2026-12-20");
-    expect(g.linkAvviso).toContain("/dettaglio-avviso/fb16e357");
+    expect(g.linkAvviso).toContain("/bandi/fb16e357");
     expect(g.linkDocumenti).toBe("https://appalti.esempio.it/gara/1");
   });
 

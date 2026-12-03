@@ -202,7 +202,7 @@ export function leggiAvviso(avviso: unknown): Gara | null {
     pubblicazione: giorno(a.dataPubblicazione),
     scadenza: giorno(a.dataScadenza) ?? termine,
     linkDocumenti,
-    linkAvviso: `${PORTALE_ANAC}/dettaglio-avviso/${encodeURIComponent(id)}`,
+    linkAvviso: `${PORTALE_ANAC}/bandi/${encodeURIComponent(id)}`,
     linkTed,
   };
 }

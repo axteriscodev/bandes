@@ -1328,3 +1328,62 @@ a.sito:hover {
     align-items: stretch;
   }
 }
+
+/* Gare e affidamenti */
+.senza-barra {
+  grid-template-columns: minmax(0, 1fr);
+}
+.senza-barra .barra {
+  display: none;
+}
+.gare-filtri {
+  display: grid;
+  gap: 16px;
+  padding: 20px 24px;
+  margin-bottom: 16px;
+}
+.gare-campi {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 16px;
+}
+.gare-piede {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip {
+  padding: 6px 12px;
+  border: 1px solid var(--linea-forte);
+  border-radius: 999px;
+  background: none;
+  color: var(--testo-2, var(--testo));
+  font-size: 13px;
+}
+.chip.attivo {
+  border-color: var(--verde-testo);
+  color: var(--verde-testo);
+  background: color-mix(in srgb, var(--verde-testo) 10%, transparent);
+}
+a.riga {
+  text-decoration: none;
+  color: inherit;
+}
+.testata {
+  gap: 16px;
+}
+@media (max-width: 760px) {
+  .gare-campi {
+    grid-template-columns: 1fr;
+  }
+  .gare-filtri {
+    padding: 16px;
+  }
+}

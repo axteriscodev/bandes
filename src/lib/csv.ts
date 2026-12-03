@@ -1,4 +1,5 @@
 import { giorniAllaScadenza } from "./filtri";
+import type { Gara } from "./gare";
 import type { Bando, Valutazione } from "./tipi";
 
 const ESITI = { si: "Fa per te", forse: "Da verificare", no: "Non fa per te" } as const;
@@ -62,4 +63,43 @@ export function scaricaCsv(contenuto: string, nome: string) {
   a.download = nome;
   a.click();
   URL.revokeObjectURL(url);
+}
+
+/** Le gare in CSV per Excel italiano, come bandiInCsv. */
+export function gareInCsv(gare: Gara[]): string {
+  const intestazione = [
+    "Gara",
+    "Ente",
+    "Luogo",
+    "Regione",
+    "Natura",
+    "CPV",
+    "Importo stimato (euro)",
+    "Procedura",
+    "Pubblicazione",
+    "Scadenza",
+    "CIG",
+    "Avviso ANAC",
+    "Documenti di gara",
+  ];
+  const righe = gare.map((g) =>
+    [
+      g.titolo,
+      g.ente,
+      g.luoghi.join(", "),
+      g.regioni.join(", "),
+      g.nature.join(", "),
+      g.cpv.join(", "),
+      g.valore,
+      g.procedura,
+      g.pubblicazione,
+      g.scadenza ?? "",
+      g.cig.join(", "),
+      g.linkAvviso,
+      g.linkDocumenti,
+    ]
+      .map(campo)
+      .join(";"),
+  );
+  return `\uFEFF${[intestazione.map(campo).join(";"), ...righe].join("\r\n")}\r\n`;
 }

@@ -20,6 +20,23 @@ export const CONFIG = {
    */
   serviziFornitore: ["digitale", "servizi", "formazione"],
   /**
+   * Gare d'appalto dalla pagina "Gare e affidamenti". Ogni ricerca è un'espressione regolare
+   * applicata a titolo e CPV, in minuscolo e senza accenti; una gara passa se ne soddisfa almeno una.
+   */
+  gare: {
+    natura: "Servizi" as string | null,
+    regione: null as string | null,
+    ricerche: [
+      { etichetta: "Software e app", espressione: "software|applicativ|applicazion|\\bapp\\b|gestionale" },
+      { etichetta: "Siti web e portali", espressione: "sito web|siti web|portale|portali|\\bweb\\b" },
+      { etichetta: "Servizi informatici", espressione: "informatic|\\bict\\b|digitale|digitalizzazion" },
+      { etichetta: "E-commerce", espressione: "e-commerce|ecommerce|commercio elettronico" },
+      { etichetta: "AI e dati", espressione: "intelligenza artificiale|\\bai\\b|machine learning|chatbot|big data" },
+      { etichetta: "Cloud e server", espressione: "cloud|\\bserver\\b|hosting|housing|sistemistic" },
+      { etichetta: "Comunicazione digitale", espressione: "social media|\\bseo\\b|comunicazione digitale|marketing" },
+    ],
+  },
+  /**
    * Il fornitore già impostato nella valutazione con l'AI, che l'utente può cambiare.
    * Mettilo a null per partire senza fornitore.
    */

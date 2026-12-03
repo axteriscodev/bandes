@@ -13,6 +13,7 @@ import {
   type RichiestaValutazione,
 } from "../src/lib/tipi";
 import { CHIAVE_KV, scaricaCatalogo } from "./catalogo";
+import { giorniValidi, scaricaGare } from "./gare";
 import { SCHEMA, costruisciPrompt, pulisciEsiti } from "./valuta";
 
 interface Env {
@@ -247,6 +248,31 @@ async function cercaImpresaPerNome(request: Request, env: Env): Promise<Response
   return risposta;
 }
 
+// ---------- Gare d'appalto (ANAC) ----------
+
+async function gare(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url);
+  const giorni = giorniValidi(url.searchParams.get("giorni"));
+  if (env.LIMITE_PIVA) {
+    const { success } = await env.LIMITE_PIVA.limit({ key: request.headers.get("cf-connecting-ip") ?? "?" });
+    if (!success) return json({ errore: "troppe-richieste" }, 429);
+  }
+  // Gli avvisi cambiano poco nell'arco della giornata: una copia vale tre ore.
+  const chiave = new Request(`${url.origin}/__cache/gare/${giorni}/${new Date().toISOString().slice(0, 13)}`);
+  const inCache = await caches.default.match(chiave);
+  if (inCache) return inCache;
+  let dati;
+  try {
+    dati = await scaricaGare(giorni);
+  } catch (e) {
+    console.error("gare", e);
+    return json({ errore: "anac-non-risponde" }, 502);
+  }
+  const risposta = json(dati, 200, "private, max-age=3600");
+  await caches.default.put(chiave, risposta.clone());
+  return risposta;
+}
+
 // ---------- Valutazione con l'AI ----------
 
 function leggiImpresa(v: unknown): Impresa | null {
@@ -401,6 +427,7 @@ async function instrada(request: Request, env: Env, ctx: ExecutionContext): Prom
         headers: { "content-type": "application/json; charset=utf-8", "cache-control": "private, max-age=600" },
       });
     }
+    if (url.pathname === "/api/gare" && request.method === "GET") return await gare(request, env);
     if (url.pathname === "/api/impresa" && request.method === "GET") return await impresa(request, env);
     if (url.pathname === "/api/cerca-impresa" && request.method === "GET") return await cercaImpresaPerNome(request, env);
     if (url.pathname === "/api/valuta" && request.method === "POST") return await valuta(request, env, ctx);

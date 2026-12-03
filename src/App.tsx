@@ -4,6 +4,7 @@ import { Barra } from "./components/Barra";
 import { CONFIG } from "./config";
 import { ChiediAi, type StatoAi } from "./components/ChiediAi";
 import { Dettaglio } from "./components/Dettaglio";
+import { Gare } from "./components/Gare";
 import { Lista } from "./components/Lista";
 import { Logo } from "./components/Logo";
 import { Mappa } from "./components/Mappa";
@@ -59,6 +60,7 @@ const MESSAGGI_ERRORE: Record<string, string> = {
 };
 
 export function App() {
+  const [vista, setVista] = useState<"bandi" | "gare">(() => (location.hash === "#gare" ? "gare" : "bandi"));
   const [catalogo, setCatalogo] = useState<Catalogo | null>(null);
   const [erroreCatalogo, setErroreCatalogo] = useState(false);
   const [profilo, setProfilo] = useState<Profilo>(() => ({ ...salvato("profilo", profiloVuoto), cerca: "" }));
@@ -73,6 +75,11 @@ export function App() {
   const [statoAi, setStatoAi] = useState<StatoAi>({ fase: "pronta" });
   const [valutazioni, setValutazioni] = useState<Record<string, Valutazione>>({});
   const oggi = oggiIso();
+
+  const scegliVista = (v: "bandi" | "gare") => {
+    setVista(v);
+    history.replaceState(null, "", v === "gare" ? "#gare" : location.pathname);
+  };
 
   useEffect(() => {
     // /api/catalogo dà il catalogo aggiornato stanotte; /catalogo.json quello incluso nel deploy.
@@ -189,7 +196,7 @@ export function App() {
   const chiudiDettaglio = useCallback(() => setAperto(null), []);
 
   return (
-    <div className="guscio">
+    <div className={vista === "gare" ? "guscio senza-barra" : "guscio"}>
       <Barra
         profilo={profilo}
         cambia={cambia}
@@ -217,23 +224,47 @@ export function App() {
             </span>
             <span className="solo-desktop briciola">
               <LayoutGrid size={16} strokeWidth={1.5} aria-hidden />
-              Bandi aperti
+              {vista === "gare" ? "Gare e affidamenti" : "Bandi aperti"}
             </span>
+          </span>
+          <span className="segmenti" role="group" aria-label="Cosa cercare">
+            <button
+              className={vista === "bandi" ? "segmento attivo" : "segmento"}
+              aria-pressed={vista === "bandi"}
+              onClick={() => scegliVista("bandi")}
+            >
+              Incentivi
+            </button>
+            <button
+              className={vista === "gare" ? "segmento attivo" : "segmento"}
+              aria-pressed={vista === "gare"}
+              onClick={() => scegliVista("gare")}
+            >
+              Gare
+            </button>
           </span>
           <span className="testata-destra">
             {catalogo && (
               <span className="muto mono piccolo solo-desktop">Dati del {data(catalogo.aggiornato)}</span>
             )}
-            <button className="bottone secondario solo-mobile" onClick={() => setFiltriAperti(true)}>
+            <button
+              className="bottone secondario solo-mobile"
+              hidden={vista === "gare"}
+              onClick={() => setFiltriAperti(true)}
+            >
               <SlidersHorizontal size={16} strokeWidth={1.5} aria-hidden />
               Filtri
             </button>
           </span>
         </header>
 
-        {erroreCatalogo && <p className="scheda vuoto">Non riesco a caricare i bandi. Ricarica la pagina.</p>}
+        {vista === "gare" && <Gare oggi={oggi} regioni={regioni} />}
 
-        {catalogo && (
+        {vista === "bandi" && erroreCatalogo && (
+          <p className="scheda vuoto">Non riesco a caricare i bandi. Ricarica la pagina.</p>
+        )}
+
+        {vista === "bandi" && catalogo && (
           <div className="pagina">
             <h1 className="titolo-pagina">
               {numero(filtrati.length)} bandi{" "}

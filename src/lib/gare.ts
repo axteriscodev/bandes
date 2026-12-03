@@ -17,6 +17,8 @@ export interface Gara {
   luoghi: string[];
   /** Regioni ricavate dai luoghi; vuoto se non riconosciute */
   regioni: string[];
+  /** Vale per tutta Italia: il luogo è "Italia", una macro-area o manca */
+  nazionale: boolean;
   procedura: string;
   pubblicazione: string | null;
   scadenza: string | null;
@@ -78,6 +80,11 @@ const LUOGO_A_REGIONE = new Map<string, string>(
     ...luoghi.map((l) => [chiave(l), regione] as [string, string]),
   ]),
 );
+
+const LUOGHI_GENERICI = new Set(["italia", "nord", "centro", "sud", "isole", "nordovest", "nordest", "extraregionuts"]);
+
+/** "ITALIA", "Nord", "Extra-Regio NUTS 3": luoghi che non indicano una regione. */
+export const luogoGenerico = (luogo: string) => LUOGHI_GENERICI.has(chiave(luogo).replace(/s$/, ""));
 
 /** Una provincia o una regione, come la scrive ANAC, diventa il nome della regione. Null se non si riconosce. */
 export function regioneDelLuogo(luogo: string): string | null {
@@ -179,6 +186,7 @@ export function leggiAvviso(avviso: unknown): Gara | null {
   if (!titolo) return null;
   // La descrizione dei lotti serve anche alla ricerca per parole: si tiene nel titolo solo se è diversa.
   const luoghiUnici = unici(luoghi);
+  const regioniGara = unici(luoghiUnici.map(regioneDelLuogo).filter((r): r is string => Boolean(r)));
   return {
     id,
     titolo,
@@ -188,7 +196,8 @@ export function leggiAvviso(avviso: unknown): Gara | null {
     cig: unici(cig),
     valore,
     luoghi: luoghiUnici,
-    regioni: unici(luoghiUnici.map(regioneDelLuogo).filter((r): r is string => Boolean(r))),
+    regioni: regioniGara,
+    nazionale: regioniGara.length === 0 && luoghiUnici.every(luogoGenerico),
     procedura,
     pubblicazione: giorno(a.dataPubblicazione),
     scadenza: giorno(a.dataScadenza) ?? termine,
@@ -203,7 +212,10 @@ export function leggiAvviso(avviso: unknown): Gara | null {
 export interface FiltroGare {
   natura: string | null;
   regione: string | null;
-  /** Con una regione scelta: tenere anche le gare senza luogo preciso (per esempio "Italia"). Di norma no. */
+  /**
+   * Con una regione scelta le gare "Italia" restano sempre. Questo tiene anche quelle con un luogo che non si
+   * riconosce (spesso solo il nome di un comune): di norma no, perché quasi sempre sono di altre regioni.
+   */
   senzaLuogo: boolean;
   /** Espressioni regolari (sul testo senza accenti e in minuscolo): la gara passa se ne soddisfa almeno una */
   parole: string[];
@@ -239,8 +251,10 @@ export function compilaParole(parole: string[]): RegExp[] {
 
 export function passaGara(g: Gara, f: FiltroGare, oggi: string, parole: RegExp[] = compilaParole(f.parole)): boolean {
   if (f.natura && !g.nature.includes(f.natura)) return false;
-  // Con una regione scelta restano le gare di quella regione; quelle senza luogo preciso solo se lo si chiede.
-  if (f.regione && (g.regioni.length > 0 ? !g.regioni.includes(f.regione) : !f.senzaLuogo)) return false;
+  // Con una regione scelta: quelle di quella regione, quelle "Italia", e le altre solo se lo si chiede.
+  if (f.regione) {
+    if (g.regioni.length > 0 ? !g.regioni.includes(f.regione) : !g.nazionale && !f.senzaLuogo) return false;
+  }
   if (f.soloAperte && g.scadenza && g.scadenza < oggi) return false;
   if (f.valoreMin != null && (g.valore ?? 0) < f.valoreMin) return false;
   const pagliaio = senzaAccenti(`${g.titolo} ${g.cpv.join(" ")}`);

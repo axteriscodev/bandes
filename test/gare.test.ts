@@ -45,6 +45,16 @@ const avviso = {
   ],
 };
 
+/** Lo stesso avviso, con un solo luogo. */
+function conLuogo(luogo: string) {
+  const a = structuredClone(avviso);
+  const item = a.templates[0].template.sections[2].items![0] as Record<string, unknown>;
+  delete item.luogo_nuts;
+  item.luogo_istat = luogo;
+  a.templates[0].template.sections[2].items!.length = 1;
+  return a;
+}
+
 describe("regioneDelLuogo", () => {
   it("riconosce tutti i luoghi che ANAC ha usato nell'ultimo mese, province e regioni", () => {
     const luoghi = [
@@ -111,13 +121,19 @@ describe("passaGara", () => {
     expect(passaGara(g, { ...f, soloAperte: false }, "2026-12-21")).toBe(true);
   });
 
-  it("con una regione scelta esclude le gare senza luogo preciso, salvo richiesta; cerca anche nel CIG", () => {
-    const generica = { ...g, regioni: [], luoghi: ["ITALIA"] };
+  it("con una regione scelta tiene le gare Italia, esclude i comuni non riconosciuti salvo richiesta", () => {
     const veneto = { ...filtroGareVuoto, regione: "Veneto" };
-    expect(passaGara(generica, veneto, "2026-12-03")).toBe(false);
-    expect(passaGara(generica, { ...veneto, senzaLuogo: true }, "2026-12-03")).toBe(true);
-    expect(passaGara(generica, filtroGareVuoto, "2026-12-03")).toBe(true);
+    const italia = leggiAvviso(conLuogo("ITALIA"))!;
+    const elmas = leggiAvviso(conLuogo("ELMAS"))!;
+    expect(italia.nazionale).toBe(true);
+    expect(elmas.nazionale).toBe(false);
+    expect(elmas.regioni).toEqual([]);
+    expect(passaGara(italia, veneto, "2026-12-03")).toBe(true);
+    expect(passaGara(elmas, veneto, "2026-12-03")).toBe(false);
+    expect(passaGara(elmas, { ...veneto, senzaLuogo: true }, "2026-12-03")).toBe(true);
+    expect(passaGara(elmas, filtroGareVuoto, "2026-12-03")).toBe(true);
     expect(passaGara(g, { ...veneto, senzaLuogo: true }, "2026-12-03")).toBe(false);
+    expect(passaGara(leggiAvviso(conLuogo("Rimini"))!, { ...veneto, senzaLuogo: true }, "2026-12-03")).toBe(false);
     expect(passaGara(g, { ...filtroGareVuoto, cerca: "forli bd913ac369" }, "2026-12-03")).toBe(true);
   });
 

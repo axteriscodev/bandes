@@ -233,7 +233,7 @@ export function Gare({ oggi, regioni }: Props) {
             disabled={!bozza.regione}
             onClick={() => cambia({ senzaLuogo: !bozza.senzaLuogo })}
           >
-            <span className="voce-testo">Includi gare senza luogo preciso</span>
+            <span className="voce-testo">Includi luoghi non riconosciuti</span>
             <span className="levetta" aria-hidden />
           </button>
         </div>

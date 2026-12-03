@@ -109,7 +109,7 @@ export function Gare({ oggi, regioni }: Props) {
   const ordinate = useMemo(() => {
     if (!risposta) return [];
     const parole = compilaParole(filtro.parole);
-    return ordinaGare(risposta.gare.filter((g) => passaGara(g, filtro, oggi, parole)));
+    return ordinaGare(risposta.gare.filter((g) => passaGara(g, filtro, oggi, parole)), filtro.regione);
   }, [risposta, filtro, oggi]);
 
   const scambia = (etichetta: string) =>

@@ -268,6 +268,10 @@ export function passaGara(g: Gara, f: FiltroGare, oggi: string, parole: RegExp[]
 }
 
 /** Prima quelle che scadono a breve, poi quelle senza scadenza. */
-export function ordinaGare(gare: Gara[]): Gara[] {
-  return [...gare].sort((a, b) => (a.scadenza ?? "9999").localeCompare(b.scadenza ?? "9999"));
+export function ordinaGare(gare: Gara[], regione: string | null = null): Gara[] {
+  // Con una regione scelta, quelle della regione vengono prima, le altre (Italia, non riconosciute) in fondo.
+  const gruppo = (g: Gara) => (regione && !g.regioni.includes(regione) ? 1 : 0);
+  return [...gare].sort(
+    (a, b) => gruppo(a) - gruppo(b) || (a.scadenza ?? "9999").localeCompare(b.scadenza ?? "9999"),
+  );
 }

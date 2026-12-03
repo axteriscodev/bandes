@@ -146,6 +146,9 @@ describe("passaGara", () => {
     const b = { ...g, id: "b", scadenza: null };
     const c = { ...g, id: "c", scadenza: "2026-12-10" };
     expect(ordinaGare([a, b, c]).map((x) => x.id)).toEqual(["c", "a", "b"]);
+    const nazionale = { ...c, id: "n", regioni: [], nazionale: true };
+    const veneta = { ...b, regioni: ["Veneto"] };
+    expect(ordinaGare([nazionale, veneta], "Veneto").map((x) => x.id)).toEqual([veneta.id, "n"]);
   });
 });
 

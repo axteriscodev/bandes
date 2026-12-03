@@ -203,6 +203,8 @@ export function leggiAvviso(avviso: unknown): Gara | null {
 export interface FiltroGare {
   natura: string | null;
   regione: string | null;
+  /** Con una regione scelta: tenere anche le gare senza luogo preciso (per esempio "Italia"). Di norma no. */
+  senzaLuogo: boolean;
   /** Espressioni regolari (sul testo senza accenti e in minuscolo): la gara passa se ne soddisfa almeno una */
   parole: string[];
   cerca: string;
@@ -213,6 +215,7 @@ export interface FiltroGare {
 export const filtroGareVuoto: FiltroGare = {
   natura: null,
   regione: null,
+  senzaLuogo: false,
   parole: [],
   cerca: "",
   valoreMin: null,
@@ -236,8 +239,8 @@ export function compilaParole(parole: string[]): RegExp[] {
 
 export function passaGara(g: Gara, f: FiltroGare, oggi: string, parole: RegExp[] = compilaParole(f.parole)): boolean {
   if (f.natura && !g.nature.includes(f.natura)) return false;
-  // Gare senza regione riconosciuta (avvisi su tutta Italia o luoghi insoliti) restano: meglio vederle che perderle.
-  if (f.regione && g.regioni.length > 0 && !g.regioni.includes(f.regione)) return false;
+  // Con una regione scelta restano le gare di quella regione; quelle senza luogo preciso solo se lo si chiede.
+  if (f.regione && (g.regioni.length > 0 ? !g.regioni.includes(f.regione) : !f.senzaLuogo)) return false;
   if (f.soloAperte && g.scadenza && g.scadenza < oggi) return false;
   if (f.valoreMin != null && (g.valore ?? 0) < f.valoreMin) return false;
   const pagliaio = senzaAccenti(`${g.titolo} ${g.cpv.join(" ")}`);

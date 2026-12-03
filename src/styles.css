@@ -1394,3 +1394,12 @@ a.riga {
   gap: 16px;
   min-height: 40px;
 }
+.gare-piede .interruttore {
+  width: auto;
+  margin-top: 0;
+  gap: 12px;
+}
+.interruttore:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

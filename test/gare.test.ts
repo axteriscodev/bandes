@@ -111,9 +111,13 @@ describe("passaGara", () => {
     expect(passaGara(g, { ...f, soloAperte: false }, "2026-12-21")).toBe(true);
   });
 
-  it("tiene le gare senza regione riconosciuta e cerca anche nel CIG, senza accenti", () => {
-    const generica = { ...g, regioni: [] };
-    expect(passaGara(generica, { ...filtroGareVuoto, regione: "Veneto" }, "2026-12-03")).toBe(true);
+  it("con una regione scelta esclude le gare senza luogo preciso, salvo richiesta; cerca anche nel CIG", () => {
+    const generica = { ...g, regioni: [], luoghi: ["ITALIA"] };
+    const veneto = { ...filtroGareVuoto, regione: "Veneto" };
+    expect(passaGara(generica, veneto, "2026-12-03")).toBe(false);
+    expect(passaGara(generica, { ...veneto, senzaLuogo: true }, "2026-12-03")).toBe(true);
+    expect(passaGara(generica, filtroGareVuoto, "2026-12-03")).toBe(true);
+    expect(passaGara(g, { ...veneto, senzaLuogo: true }, "2026-12-03")).toBe(false);
     expect(passaGara(g, { ...filtroGareVuoto, cerca: "forli bd913ac369" }, "2026-12-03")).toBe(true);
   });
 

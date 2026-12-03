@@ -37,6 +37,7 @@ interface Scelte {
   giorni: number;
   natura: string | null;
   regione: string | null;
+  senzaLuogo: boolean;
   servizi: string[];
   cerca: string;
   valoreMin: number;
@@ -49,6 +50,7 @@ export function Gare({ oggi, regioni }: Props) {
     giorni: 14,
     natura: CONFIG.gare.natura,
     regione: CONFIG.gare.regione,
+    senzaLuogo: false,
     servizi: ricerche.map((r) => r.etichetta),
     cerca: "",
     valoreMin: 0,
@@ -95,6 +97,7 @@ export function Gare({ oggi, regioni }: Props) {
     () => ({
       natura: applicate.natura,
       regione: applicate.regione,
+      senzaLuogo: applicate.senzaLuogo,
       parole: ricerche.filter((r) => applicate.servizi.includes(r.etichetta)).map((r) => r.espressione),
       cerca: applicate.cerca,
       valoreMin: applicate.valoreMin || null,
@@ -220,6 +223,17 @@ export function Gare({ oggi, regioni }: Props) {
             onClick={() => cambia({ soloAperte: !bozza.soloAperte })}
           >
             <span className="voce-testo">Solo non scadute</span>
+            <span className="levetta" aria-hidden />
+          </button>
+          <button
+            type="button"
+            className={bozza.senzaLuogo ? "interruttore acceso" : "interruttore"}
+            role="switch"
+            aria-checked={bozza.senzaLuogo}
+            disabled={!bozza.regione}
+            onClick={() => cambia({ senzaLuogo: !bozza.senzaLuogo })}
+          >
+            <span className="voce-testo">Includi gare senza luogo preciso</span>
             <span className="levetta" aria-hidden />
           </button>
         </div>

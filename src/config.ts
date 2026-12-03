@@ -20,13 +20,13 @@ export const CONFIG = {
    */
   fornitoreSuggerito: {
     impresa: {
-      piva: "18331241002",
-      nome: "Martes AI",
-      comune: "Roma",
-      provincia: "RM",
-      regione: "Lazio",
-      sito: "https://martes-ai.com",
+      piva: "03152720409",
+      nome: "Axterisco",
+      comune: "Forlì",
+      provincia: "FC",
+      regione: "Emilia-Romagna",
+      sito: "https://www.axterisco.it",
     },
-    cosa: "Progetti di AI su misura, automazione dei processi e formazione del team sull'AI",
+    cosa: "Sviluppo web e software, marketing digitale, e-commerce, amministrazione server e consulenza sull'AI",
   } as { impresa: Impresa; cosa: string } | null,
 };
